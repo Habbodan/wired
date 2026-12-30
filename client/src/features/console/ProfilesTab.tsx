@@ -87,7 +87,7 @@ function ProfileEditor({ lookup, profile }: { lookup: Lookup; profile: EntityPro
     mutationFn: () =>
       client.deleteUserProfile(target?.kind as TargetKind, target?.entityId as string),
     onSuccess: () =>
-      queryClient.removeQueries({ queryKey: wiredKey(workspace.id, 'profile', lookup) }),
+      void queryClient.resetQueries({ queryKey: wiredKey(workspace.id, 'profile', lookup) }),
   });
 
   const names = Object.keys(profile.variables).sort((a, b) => a.localeCompare(b));
