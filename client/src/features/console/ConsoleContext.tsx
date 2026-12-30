@@ -36,16 +36,22 @@ function usePersistedState(workspace: Workspace) {
   const { mutate } = useSaveWorkspace();
   const [state, setState] = useState(workspace.state);
   const savedState = useRef(workspace.state);
+  const pendingSave = useRef<(() => void) | null>(null);
   const { id, name, hotel, roomId } = workspace;
 
   useEffect(() => {
     if (state === savedState.current) return;
-    const timer = setTimeout(() => {
+    const save = () => {
+      pendingSave.current = null;
       savedState.current = state;
       mutate({ id, input: { name, hotel, roomId, state } });
-    }, SAVE_DELAY_MS);
+    };
+    pendingSave.current = save;
+    const timer = setTimeout(save, SAVE_DELAY_MS);
     return () => clearTimeout(timer);
   }, [state, mutate, id, name, hotel, roomId]);
+
+  useEffect(() => () => pendingSave.current?.(), []);
 
   return [state, setState] as const;
 }
